@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b6b4f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>ZapAtende</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b6b4f'/%3E%3Cpath d='M32 14a18 18 0 0 0-15.6 27L14 50l9.3-2.4A18 18 0 1 0 32 14z' fill='none' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#eef1ef;--pane:#fff;--ink:#16211c;--mute:#66736d;--line:#e3e7e5;--green:#0b6b4f;--soft:#e4f2ec;--me:#d9f7e6;--chat:#f1efe9;--red:#c0392b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+button,input,textarea{font:inherit;color:inherit}
+.hide{display:none!important}
+#login{min-height:100%;display:grid;place-items:center;padding:24px}
+.card{background:var(--pane);border-radius:16px;padding:28px;width:min(380px,100%);box-shadow:0 8px 30px #0001}
+.card h1{margin:0 0 4px;font-size:24px;display:flex;gap:10px;align-items:center}
+.card p{margin:0 0 18px;color:var(--mute)}
+.card label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
+.card input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px}
+.btn{background:var(--green);color:#fff;border:0;border-radius:10px;padding:12px 16px;cursor:pointer;min-height:44px}
+.card .btn{width:100%;margin-top:18px}
+.erro{color:var(--red);font-size:14px;margin-top:10px;min-height:1em}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--green);display:grid;place-items:center}
+#app{height:100dvh;display:grid;grid-template-columns:minmax(280px,380px) 1fr;padding-bottom:env(safe-area-inset-bottom)}
+#lado{background:var(--pane);border-right:1px solid var(--line);display:flex;flex-direction:column;height:100dvh}
+.topo{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;padding-top:max(14px,env(safe-area-inset-top))}
+.topo b{font-size:18px;flex:1}
+.dot{width:8px;height:8px;border-radius:50%;background:#bbb;display:inline-block;margin-left:6px;vertical-align:middle}
+.dot.on{background:#22b45a}
+.ico{background:none;border:0;cursor:pointer;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--mute)}
+.ico:hover{background:var(--bg)}
+#busca{margin:0 16px;padding:10px 12px;border:0;border-radius:10px;background:var(--bg);font-size:16px}
+#filtros{display:flex;gap:6px;padding:10px 16px;overflow-x:auto;flex:none}
+.chip{border:1px solid var(--line);background:var(--pane);border-radius:999px;padding:5px 12px;font-size:13px;white-space:nowrap;cursor:pointer}
+.chip.on{background:var(--soft);border-color:var(--soft);color:var(--green);font-weight:600}
+#lista{overflow-y:auto;flex:1}
+.conv{display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);cursor:pointer;align-items:center}
+.conv:hover{background:#f7f9f8}.conv.on{background:var(--soft)}
+.av{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:600}
+.cv{flex:1}
+.l1,.l2{display:flex;gap:8px;align-items:center}
+.l1 .n{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.l1 .h{font-size:12px;color:var(--mute)}
+.l2 .p{flex:1;color:var(--mute);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{background:#22b45a;color:#fff;border-radius:999px;font-size:12px;min-width:20px;height:20px;padding:0 6px;display:grid;place-items:center;font-weight:600}
+.tag{font-size:11px;background:var(--soft);color:var(--green);border-radius:4px;padding:1px 5px;white-space:nowrap}
+.vazio{padding:40px 24px;text-align:center;color:var(--mute)}
+#chat{display:flex;flex-direction:column;height:100dvh;background:var(--chat)}
+#cab{background:var(--pane);display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);padding-top:max(10px,env(safe-area-inset-top))}
+#cab .av{width:40px;height:40px}
+#cab small{display:block;color:var(--mute)}
+#voltar{display:none}
+#msgs{flex:1;overflow-y:auto;padding:16px 6%;display:flex;flex-direction:column;gap:4px}
+.dia{align-self:center;background:var(--pane);color:var(--mute);font-size:12px;padding:4px 10px;border-radius:8px;margin:10px 0;box-shadow:0 1px 1px #0001}
+.b{max-width:min(75%,560px);background:var(--pane);padding:7px 10px 5px;border-radius:10px;box-shadow:0 1px 1px #0001;white-space:pre-wrap;overflow-wrap:anywhere;align-self:flex-start}
+.b.mim{align-self:flex-end;background:var(--me)}
+.b .meta{display:flex;justify-content:flex-end;gap:6px;font-size:11px;color:var(--mute);margin-top:2px;white-space:nowrap}
+.b img,.b video{max-width:100%;max-height:320px;border-radius:6px;display:block;margin-bottom:4px}
+.b audio{width:260px;max-width:100%}
+.ok2{color:#2a8fd6}.falha{color:var(--red)}
+#rodape{background:var(--pane);padding:10px 12px;display:flex;gap:8px;align-items:flex-end;border-top:1px solid var(--line)}
+#txt{flex:1;resize:none;border:1px solid var(--line);border-radius:20px;padding:10px 14px;max-height:140px;font-size:16px;outline-color:var(--green)}
+#enviar{border-radius:50%;width:44px;height:44px;padding:0;flex:none}
+#aviso{background:#fdecea;color:var(--red);font-size:13px;padding:8px 16px}
+#nada{flex:1;display:grid;place-items:center;color:var(--mute);text-align:center;padding:24px}
+#menu{position:absolute;top:56px;left:16px;right:auto;background:var(--pane);border-radius:12px;box-shadow:0 8px 30px #0002;padding:8px;z-index:5;width:250px}
+#menu button{display:block;width:100%;text-align:left;background:none;border:0;padding:10px 12px;border-radius:8px;cursor:pointer}
+#menu button:hover{background:var(--bg)}
+#menu .q{font-size:12px;color:var(--mute);padding:6px 12px}
+@media(max-width:760px){
+  #app{grid-template-columns:1fr}
+  #app.aberto #lado{display:none}
+  #app:not(.aberto) #chat{display:none}
+  #voltar{display:grid}
+  #msgs{padding:12px 10px}
+  .b{max-width:85%}
+}
+</style>
+</head>
+<body>
+<div id="login" class="hide">
+  <form class="card" id="flogin">
+    <h1><span class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/></svg></span>ZapAtende</h1>
+    <p>Entre para ver e responder as mensagens.</p>
+    <label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required>
+    <label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required>
+    <button class="btn" id="bentrar">Entrar</button>
+    <div class="erro" id="erroLogin"></div>
+  </form>
+</div>
+
+<div id="app" class="hide">
+  <aside id="lado">
+    <div class="topo" style="position:relative">
+      <span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/></svg></span>
+      <b>ZapAtende<span class="dot" id="online" title="Conexão ao vivo"></span></b>
+      <button class="ico" id="bmenu" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+      <div id="menu" class="hide">
+        <div class="q" id="quem"></div>
+        <button id="bsom">Som de aviso: ligado</button>
+        <button id="bnotif">Ativar aviso do navegador</button>
+        <button id="bsair">Sair</button>
+      </div>
+    </div>
+    <input id="busca" type="search" placeholder="Buscar nome, número ou mensagem">
+    <div id="filtros"></div>
+    <div id="lista"></div>
+  </aside>
+  <main id="chat">
+    <div id="nada">Escolha uma conversa à esquerda.</div>
+    <div id="cab" class="hide">
+      <button class="ico" id="voltar" aria-label="Voltar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="av" id="cabAv"></div>
+      <div><b id="cabNome"></b><small id="cabSub"></small></div>
+    </div>
+    <div id="msgs" class="hide"></div>
+    <div id="aviso" class="hide"></div>
+    <form id="rodape" class="hide">
+      <textarea id="txt" rows="1" placeholder="Digite uma mensagem"></textarea>
+      <button class="btn" id="enviar" aria-label="Enviar"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg></button>
+    </form>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const SB_URL = "https://uesziojauqubqdqauyyy.supabase.co";
+const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVlc3ppb2phdXF1YnFkcWF1eXl5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMDUyMzcsImV4cCI6MjExMTY4MTIzN30.amYYvz_7wYSqv9kMefLVApvVN9y4Z7n_9MQiAu5QC0k";
+const sb = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ls = { get(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+
+let canais = {}, conversas = [], atual = null, msgs = [], filtro = "todos", canal = null;
+let som = ls.get("za_som", "1") === "1";
+
+const CORES = ["#0b6b4f", "#4a5aa8", "#a8574a", "#7a4aa8", "#2f8a9e", "#a8874a", "#5e8a2f"];
+const cor = s => CORES[[...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0) % CORES.length];
+const fone = c => {
+  if (!c || /@lid$/i.test(c)) return "";
+  const d = c.replace(/\D/g, "");
+  const m = d.match(/^55(\d{2})(\d{4,5})(\d{4})$/);
+  return m ? `+55 (${m[1]}) ${m[2]}-${m[3]}` : "+" + d;
+};
+const nomeDe = c => c.nome || fone(c.contato) || ("+" + String(c.contato).replace(/@.*/, ""));
+const iniciais = c => { const n = c.nome; if (!n) return "#"; const p = n.trim().split(/\s+/); return ((p[0][0] || "") + (p[1]?.[0] || "")).toUpperCase(); };
+const hora = t => new Date(t).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+const quando = t => {
+  const d = new Date(t), h = new Date();
+  if (d.toDateString() === h.toDateString()) return hora(t);
+  const o = new Date(h); o.setDate(h.getDate() - 1);
+  if (d.toDateString() === o.toDateString()) return "Ontem";
+  return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+};
+const diaRot = t => {
+  const d = new Date(t), h = new Date(), o = new Date(h); o.setDate(h.getDate() - 1);
+  if (d.toDateString() === h.toDateString()) return "Hoje";
+  if (d.toDateString() === o.toDateString()) return "Ontem";
+  return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" });
+};
+const tick = m => {
+  if (!m.de_mim) return "";
+  if (m.status === "falhou") return '<span class="falha" title="' + esc(m.erro || "Falhou") + '">⚠</span>';
+  if (m.status === "lida") return '<span class="ok2">✓✓</span>';
+  if (m.status === "entregue") return "✓✓";
+  return "✓";
+};
+
+function bipe() {
+  if (!som) return;
+  try {
+    const a = new (window.AudioContext || window.webkitAudioContext)();
+    const o = a.createOscillator(), g = a.createGain();
+    o.frequency.value = 880; g.gain.value = 0.08; o.connect(g); g.connect(a.destination);
+    o.start(); o.stop(a.currentTime + 0.15);
+  } catch {}
+}
+
+// ---------- login ----------
+async function iniciar() {
+  const { data } = await sb.auth.getSession();
+  if (data.session) entrar(data.session); else mostrarLogin();
+}
+function mostrarLogin(msg) { $("app").classList.add("hide"); $("login").classList.remove("hide"); $("erroLogin").textContent = msg || ""; }
+$("flogin").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("bentrar").disabled = true; $("erroLogin").textContent = "";
+  const { data, error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("senha").value });
+  $("bentrar").disabled = false;
+  if (error) { $("erroLogin").textContent = /invalid/i.test(error.message) ? "E-mail ou senha errados." : error.message; return; }
+  entrar(data.session);
+});
+$("bsair").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+
+async function entrar(sess) {
+  $("login").classList.add("hide"); $("app").classList.remove("hide");
+  $("quem").textContent = sess.user.email;
+  const { data: op } = await sb.from("operadores").select("user_id").maybeSingle();
+  if (!op) { await sb.auth.signOut(); mostrarLogin("Este usuário ainda não tem acesso ao painel."); return; }
+  await carregar();
+  aoVivo();
+}
+
+// ---------- dados ----------
+async function carregar() {
+  const [c, v] = await Promise.all([
+    sb.from("canais").select("id,nome").order("criado_em"),
+    sb.from("conversas").select("*").order("ultima_em", { ascending: false }).limit(500),
+  ]);
+  canais = Object.fromEntries((c.data || []).map(x => [x.id, x.nome]));
+  conversas = v.data || [];
+  desenharFiltros(); desenharLista();
+  const salvo = location.hash.slice(1);
+  if (atual) abrir(atual.id, true);
+  else if (salvo && conversas.some(x => x.id === salvo) && innerWidth > 760) abrir(salvo, true);
+}
+
+let canalRT = null;
+function aoVivo() {
+  if (canalRT) sb.removeChannel(canalRT);
+  canalRT = sb.channel("za")
+    .on("postgres_changes", { event: "*", schema: "public", table: "conversas" }, p => {
+      const n = p.new;
+      if (p.eventType === "DELETE") { conversas = conversas.filter(x => x.id !== p.old.id); }
+      else {
+        const i = conversas.findIndex(x => x.id === n.id);
+        const antes = i >= 0 ? conversas[i] : null;
+        if (i >= 0) conversas[i] = n; else conversas.push(n);
+        if (!n.ultima_de_mim && (!antes || n.nao_lidas > antes.nao_lidas)) {
+          bipe();
+          if (atual?.id === n.id && document.visibilityState === "visible") marcarLida(n.id);
+          else notificar(nomeDe(n), n.ultima_msg);
+        }
+        if (atual?.id === n.id) { atual = n; desenharCab(); }
+      }
+      conversas.sort((a, b) => new Date(b.ultima_em) - new Date(a.ultima_em));
+      if (!canais[n?.canal_id] && n) carregarCanais();
+      desenharLista();
+    })
+    .on("postgres_changes", { event: "*", schema: "public", table: "mensagens" }, p => {
+      if (!atual || p.new?.conversa_id !== atual.id) return;
+      const i = msgs.findIndex(x => x.id === p.new.id);
+      if (i >= 0) msgs[i] = p.new; else msgs.push(p.new);
+      msgs.sort((a, b) => new Date(a.criado_em) - new Date(b.criado_em));
+      desenharMsgs(i < 0);
+    })
+    .subscribe(st => {
+      $("online").classList.toggle("on", st === "SUBSCRIBED");
+      if (st === "CHANNEL_ERROR" || st === "TIMED_OUT") setTimeout(aoVivo, 5000);
+    });
+}
+async function carregarCanais() {
+  const { data } = await sb.from("canais").select("id,nome");
+  canais = Object.fromEntries((data || []).map(x => [x.id, x.nome])); desenharFiltros(); desenharLista();
+}
+// ao voltar para a aba ou acordar o celular, recarrega para não perder nada
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && !$("app").classList.contains("hide")) { carregar(); aoVivo(); }
+});
+
+// ---------- lista ----------
+function desenharFiltros() {
+  const ids = Object.keys(canais);
+  const nl = conversas.reduce((a, c) => a + (c.nao_lidas > 0 ? 1 : 0), 0);
+  let h = `<button class="chip ${filtro === "todos" && !canal ? "on" : ""}" data-f="todos">Todas</button>`;
+  h += `<button class="chip ${filtro === "nl" ? "on" : ""}" data-f="nl">Não lidas${nl ? " (" + nl + ")" : ""}</button>`;
+  if (ids.length > 1) h += ids.map(id => `<button class="chip ${canal === id ? "on" : ""}" data-c="${esc(id)}">${esc(canais[id])}</button>`).join("");
+  $("filtros").innerHTML = h;
+}
+$("filtros").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  if (b.dataset.c) { canal = canal === b.dataset.c ? null : b.dataset.c; filtro = "todos"; }
+  else { filtro = b.dataset.f; if (filtro === "todos") canal = null; }
+  desenharFiltros(); desenharLista();
+});
+$("busca").addEventListener("input", desenharLista);
+
+function desenharLista() {
+  const q = $("busca").value.trim().toLowerCase();
+  const multi = Object.keys(canais).length > 1;
+  const v = conversas.filter(c =>
+    (filtro !== "nl" || c.nao_lidas > 0) && (!canal || c.canal_id === canal) &&
+    (!q || [c.nome, c.contato, fone(c.contato), c.ultima_msg].some(x => String(x || "").toLowerCase().includes(q))));
+  if (!v.length) { $("lista").innerHTML = `<div class="vazio">${conversas.length ? "Nenhuma conversa encontrada." : "Ainda não chegou nenhuma mensagem. Quando alguém escrever para o número, a conversa aparece aqui na hora."}</div>`; return; }
+  $("lista").innerHTML = v.map(c => `
+    <div class="conv ${atual?.id === c.id ? "on" : ""}" data-id="${esc(c.id)}">
+      <div class="av" style="background:${cor(c.contato)}">${esc(iniciais(c))}</div>
+      <div class="cv">
+        <div class="l1"><span class="n">${esc(nomeDe(c))}</span><span class="h">${esc(quando(c.ultima_em))}</span></div>
+        <div class="l2">${multi ? `<span class="tag">${esc(canais[c.canal_id] || "")}</span>` : ""}
+          <span class="p">${c.ultima_de_mim ? "Você: " : ""}${esc(c.ultima_msg || "")}</span>
+          ${c.nao_lidas > 0 ? `<span class="badge">${c.nao_lidas}</span>` : ""}</div>
+      </div>
+    </div>`).join("");
+}
+$("lista").addEventListener("click", e => { const d = e.target.closest(".conv"); if (d) abrir(d.dataset.id); });
+
+// ---------- conversa ----------
+async function abrir(id, silencioso) {
+  atual = conversas.find(x => x.id === id); if (!atual) return;
+  try { history.replaceState(null, "", "#" + id); } catch {}
+  $("app").classList.add("aberto");
+  ["cab", "msgs", "rodape"].forEach(x => $(x).classList.remove("hide"));
+  $("nada").classList.add("hide"); $("aviso").classList.add("hide");
+  desenharCab(); desenharLista();
+  $("msgs").innerHTML = '<div class="vazio">Carregando…</div>';
+  const { data } = await sb.from("mensagens").select("*").eq("conversa_id", id).order("criado_em", { ascending: false }).limit(300);
+  if (atual?.id !== id) return;
+  msgs = (data || []).reverse();
+  desenharMsgs(true);
+  if (atual.nao_lidas > 0) marcarLida(id);
+  const rascunho = ls.get("za_r_" + id, "");
+  $("txt").value = rascunho; ajustar();
+  if (!silencioso && innerWidth > 760) $("txt").focus();
+}
+async function marcarLida(id) {
+  const c = conversas.find(x => x.id === id); if (c) c.nao_lidas = 0;
+  desenharLista(); desenharFiltros();
+  await sb.rpc("marcar_lida", { p_conversa: id });
+}
+function desenharCab() {
+  $("cabAv").textContent = iniciais(atual); $("cabAv").style.background = cor(atual.contato);
+  $("cabNome").textContent = nomeDe(atual);
+  const f = fone(atual.contato);
+  const multi = Object.keys(canais).length > 1;
+  $("cabSub").textContent = [atual.nome ? f : "", multi ? "via " + (canais[atual.canal_id] || "") : ""].filter(Boolean).join(" · ") || (f ? "" : "Contato sem número visível");
+}
+$("voltar").onclick = () => { $("app").classList.remove("aberto"); atual = null; try { history.replaceState(null, "", location.pathname); } catch {} desenharLista(); };
+
+function midia(m) {
+  const u = m.midia_url; if (!u || !/^https:\/\//i.test(u)) return "";
+  const s = esc(u), sem = "this.parentNode.textContent='📷 Foto (link expirado)'";
+  if (m.tipo === "IMAGE" || m.tipo === "STICKER") return `<a href="${s}" target="_blank" rel="noopener"><img src="${s}" alt="Foto" loading="lazy" onerror="${sem}"></a>`;
+  if (m.tipo === "AUDIO") return `<audio controls preload="none" src="${s}"></audio>`;
+  if (m.tipo === "VIDEO") return `<video controls preload="none" src="${s}"></video>`;
+  return `<a href="${s}" target="_blank" rel="noopener">📄 Abrir documento</a><br>`;
+}
+function desenharMsgs(rolar) {
+  const box = $("msgs"), noFim = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+  let dia = "", h = "";
+  for (const m of msgs) {
+    const d = diaRot(m.criado_em);
+    if (d !== dia) { h += `<div class="dia">${esc(d)}</div>`; dia = d; }
+    const rot = { IMAGE: "📷 Foto", AUDIO: "🎤 Áudio", VIDEO: "🎬 Vídeo", STICKER: "Figurinha", DOCUMENT: "📄 Documento" }[m.tipo];
+    const corpo = m.texto ? esc(m.texto) : (m.midia_url ? "" : esc(rot || "[" + m.tipo.toLowerCase() + "]"));
+    h += `<div class="b ${m.de_mim ? "mim" : ""}">${midia(m)}${corpo}<div class="meta">${m.pelo_celular ? "pelo celular · " : ""}${hora(m.criado_em)} ${tick(m)}</div></div>`;
+  }
+  box.innerHTML = h || '<div class="vazio">Sem mensagens.</div>';
+  if (rolar || noFim) box.scrollTop = box.scrollHeight;
+}
+
+// ---------- enviar ----------
+const ajustar = () => { const t = $("txt"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 140) + "px"; };
+$("txt").addEventListener("input", () => { ajustar(); if (atual) ls.set("za_r_" + atual.id, $("txt").value); });
+$("txt").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && innerWidth > 760) { e.preventDefault(); $("rodape").requestSubmit(); } });
+$("rodape").addEventListener("submit", async e => {
+  e.preventDefault();
+  const texto = $("txt").value.trim(); if (!texto || !atual) return;
+  $("enviar").disabled = true; $("aviso").classList.add("hide");
+  const { data: s } = await sb.auth.getSession();
+  try {
+    const r = await fetch(SB_URL + "/functions/v1/enviar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + s.session.access_token, "apikey": SB_KEY },
+      body: JSON.stringify({ conversa_id: atual.id, texto }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.erro || "Erro " + r.status);
+    $("txt").value = ""; ls.set("za_r_" + atual.id, ""); ajustar();
+  } catch (err) {
+    $("aviso").textContent = "Não foi enviada: " + err.message; $("aviso").classList.remove("hide");
+  } finally { $("enviar").disabled = false; if (innerWidth > 760) $("txt").focus(); }
+});
+
+// ---------- menu e avisos ----------
+$("bmenu").onclick = e => { e.stopPropagation(); $("menu").classList.toggle("hide"); };
+document.addEventListener("click", e => { if (!e.target.closest("#menu")) $("menu").classList.add("hide"); });
+const rotSom = () => $("bsom").textContent = "Som de aviso: " + (som ? "ligado" : "desligado");
+rotSom();
+$("bsom").onclick = () => { som = !som; ls.set("za_som", som ? "1" : "0"); rotSom(); if (som) bipe(); };
+$("bnotif").onclick = async () => {
+  if (!("Notification" in window)) { $("bnotif").textContent = "Este navegador não tem aviso"; return; }
+  const p = await Notification.requestPermission();
+  $("bnotif").textContent = p === "granted" ? "Aviso do navegador ativado" : "Aviso bloqueado no navegador";
+};
+function notificar(t, b) {
+  try { if (document.visibilityState !== "visible" && Notification.permission === "granted") new Notification(t, { body: b || "" }); } catch {}
+}
+
+sb.auth.onAuthStateChange(ev => { if (ev === "SIGNED_OUT") mostrarLogin(); });
+iniciar();
+}
+</script>
+</body>
+</html>
