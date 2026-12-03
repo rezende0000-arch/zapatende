@@ -148,7 +148,7 @@ const fone = c => {
   const m = d.match(/^55(\d{2})(\d{4,5})(\d{4})$/);
   return m ? `+55 (${m[1]}) ${m[2]}-${m[3]}` : "+" + d;
 };
-const nomeDe = c => c.nome || fone(c.contato) || ("+" + String(c.contato).replace(/@.*/, ""));
+const nomeDe = c => c.nome || fone(c.contato) || ("Contato sem número · " + String(c.contato).replace(/@.*/, "").slice(-4));
 const iniciais = c => { const n = c.nome; if (!n) return "#"; const p = n.trim().split(/\s+/); return ((p[0][0] || "") + (p[1]?.[0] || "")).toUpperCase(); };
 const hora = t => new Date(t).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 const quando = t => {
@@ -286,7 +286,7 @@ function desenharLista() {
   const multi = Object.keys(canais).length > 1;
   const v = conversas.filter(c =>
     (filtro !== "nl" || c.nao_lidas > 0) && (!canal || c.canal_id === canal) &&
-    (!q || [c.nome, c.contato, fone(c.contato), c.ultima_msg].some(x => String(x || "").toLowerCase().includes(q))));
+    (!q || [c.nome, c.contato, fone(c.contato), c.ultima_msg, nomeDe(c)].some(x => String(x || "").toLowerCase().includes(q))));
   if (!v.length) { $("lista").innerHTML = `<div class="vazio">${conversas.length ? "Nenhuma conversa encontrada." : "Ainda não chegou nenhuma mensagem. Quando alguém escrever para o número, a conversa aparece aqui na hora."}</div>`; return; }
   $("lista").innerHTML = v.map(c => `
     <div class="conv ${atual?.id === c.id ? "on" : ""}" data-id="${esc(c.id)}">
